@@ -1,292 +1,36 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>NARDES — SHADOW FORCE V5</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#06090f;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden;touch-action:none}
-canvas{display:block;width:100vw;height:100vh;height:100dvh;background:#0a1016}
-button{font-family:inherit}
-.hidden{display:none!important}
-#menu,#endScreen,#overlayMessage{position:absolute;inset:0}
-#menu{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:min(7vw,42px);background:
-linear-gradient(90deg,rgba(6,9,15,.96) 0%,rgba(6,9,15,.84) 38%,rgba(6,9,15,.38) 68%,rgba(6,9,15,.16) 100%),
-radial-gradient(circle at 75% 28%, rgba(255,170,88,.22), transparent 24%),
-radial-gradient(circle at 80% 68%, rgba(92,148,255,.12), transparent 20%),
-linear-gradient(180deg,#111724 0%,#090f16 100%)}
-#endScreen{display:none;justify-content:center;align-items:center;flex-direction:column;text-align:center;padding:8vw;background:rgba(4,8,13,.84);backdrop-filter:blur(10px)}
-#overlayMessage{display:none;pointer-events:none;align-items:flex-start;justify-content:center;padding-top:10vh;font-weight:800;letter-spacing:1px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
-.brand{color:#ff9f4b;font-size:12px;letter-spacing:5px;font-weight:800}
-.tag{display:inline-flex;gap:10px;align-items:center;margin-bottom:14px;padding:10px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);font-size:12px;color:#d8e2ec}
-h1{font-size:clamp(44px,10vw,104px);line-height:.87;margin:14px 0 10px;letter-spacing:-3px}
-.lead{max-width:min(600px,88vw);color:#b7c5d2;line-height:1.56;font-size:clamp(14px,3vw,18px)}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
-.btn{border:0;border-radius:14px;padding:16px 22px;font-size:15px;font-weight:900;cursor:pointer}
-.primary{background:linear-gradient(180deg,#ffb566,#ea7d1e);color:#111722;box-shadow:0 12px 35px rgba(255,134,31,.28)}
-.secondary{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.12)}
-#hud{position:absolute;inset:0;pointer-events:none}
-.panel{position:absolute;background:rgba(8,13,19,.52);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
-#topLeft{top:14px;left:14px;padding:12px 14px;min-width:190px}
-#topCenter{top:14px;left:50%;transform:translateX(-50%);padding:12px 14px;min-width:min(62vw,260px);text-align:center}
-#topRight{top:14px;right:14px;padding:12px 14px;min-width:138px;text-align:right}
-#bottomLeft{bottom:18px;left:18px;padding:14px 16px;max-width:min(340px,74vw);font-size:12px;color:#d0dae5}
-#bottomRight{bottom:18px;right:18px;padding:14px 16px;min-width:150px;text-align:right}
-.small{font-size:11px;letter-spacing:2px;font-weight:800;color:#ffb167}
-.big{font-size:24px;font-weight:900}
-.mid{font-size:16px;font-weight:800}
-.dim{font-size:13px;color:#b8c4d0}
-#healthWrap,#bossBar{margin-top:8px;height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
-#healthFill{height:100%;width:100%;background:linear-gradient(90deg,#67dc98,#2dbd73)}
-#progressFill{height:100%;width:0%;background:linear-gradient(90deg,#ffba72,#ff7f1a)}
-#controls{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:10px 12px;pointer-events:none}
-#leftControls,#rightControls{display:flex;gap:10px;pointer-events:auto}
-.control{width:58px;height:58px;border-radius:18px;background:rgba(20,29,39,.74);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center}
-#fireBtn{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd9aa,#f59735 55%,#813406 100%);color:#111722;box-shadow:0 0 0 8px rgba(255,153,60,.09),0 18px 42px rgba(0,0,0,.3)}
-#reloadBtn{width:auto;padding:0 16px;border-radius:16px;font-size:14px}
-#crosshair{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);pointer-events:none;opacity:.94}
-#crosshair:before,#crosshair:after{content:"";position:absolute;background:#edf3e4;box-shadow:0 0 8px rgba(255,255,255,.22)}
-#crosshair:before{left:16px;top:0;width:2px;height:34px}
-#crosshair:after{left:0;top:16px;width:34px;height:2px}
-#crosshair i{position:absolute;left:50%;top:50%;width:4px;height:4px;background:#fff;border-radius:50%;transform:translate(-50%,-50%)}
-#hitMarker{position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
-#hitMarker:before,#hitMarker:after{content:"";position:absolute;left:50%;top:50%;width:2px;height:26px;background:#ffddb3;border-radius:3px}
-#hitMarker:before{transform:translate(-50%,-50%) rotate(45deg)}
-#hitMarker:after{transform:translate(-50%,-50%) rotate(-45deg)}
-#bossWrap{position:absolute;left:50%;top:72px;transform:translateX(-50%);width:min(66vw,360px);display:none}
-#bossTitle{font-size:11px;letter-spacing:2px;text-align:center;color:#ffc180;font-weight:800;margin-bottom:5px}
-#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff9b56,#f74b35)}
-#mobileHint{margin-top:10px;font-size:12px;color:#aebdca}
-@media (max-width:720px){
-  #bottomLeft{font-size:11px}
-  .control{width:54px;height:54px}
-  #fireBtn{width:86px;height:86px}
-  #topCenter{top:84px;width:min(82vw,290px)}
-  #bossWrap{top:142px;width:min(86vw,340px)}
-}
-</style>
-<style>
-#menu{background:linear-gradient(90deg,#070b12f5 0%,#070b12bb 46%,#070b1230 100%);border-left:5px solid #ff9e42}#menu h1{font-style:italic;font-weight:1000;letter-spacing:-.075em;text-shadow:0 8px 45px #000}#menu .tag{border-radius:4px;letter-spacing:2px;font-size:10px} .panel{border-radius:5px;background:#080d16aa;border-top:2px solid #d48b46;backdrop-filter:blur(4px)}#crosshair{width:24px;height:24px}#crosshair:before{left:11px;height:24px;background:linear-gradient(white 30%,transparent 30%,transparent 70%,white 70%)}#crosshair:after{top:11px;width:24px;background:linear-gradient(90deg,white 30%,transparent 30%,transparent 70%,white 70%)}#bottomLeft{bottom:100px;max-width:220px}#bottomRight{bottom:112px}#fireBtn{font-size:13px}#reloadBtn{font-size:10px} @media(max-height:500px){#topLeft{min-width:0;padding:7px 9px}#topLeft .big{font-size:15px}#topLeft .dim{display:none}#topCenter{top:8px;min-width:0;width:32%;padding:6px}#topCenter .mid{font-size:10px}#topRight{min-width:0;padding:7px 9px}#topRight .big{font-size:17px}#bottomLeft{display:none}#bottomRight{bottom:105px;padding:7px;min-width:90px}#bottomRight .big{font-size:17px}#bossWrap{top:75px}#menu .lead{font-size:13px;margin:4px 0}#menu h1{font-size:56px}#menu .tag{margin-bottom:4px}#menu .actions{margin-top:8px}}
-</style></head>
-<body>
-<canvas id="game"></canvas>
-<div id="crosshair"><i></i></div>
-<div id="hitMarker"></div>
-<div id="hud">
-  <div id="topLeft" class="panel">
-    <div class="small">NARDES GAMES</div>
-    <div class="big">SHADOW FORCE</div>
-    <div class="dim">Zona Industrial • Operação Noturna</div>
-  </div>
-  <div id="topCenter" class="panel">
-    <div class="small">MISSÃO</div>
-    <div class="mid" id="missionText">Elimine os hostis e sobreviva ao comandante.</div>
-    <div id="healthWrap"><div id="progressFill"></div></div>
-  </div>
-  <div id="topRight" class="panel">
-    <div class="small">PONTUAÇÃO</div>
-    <div class="big" id="score">0000</div>
-    <div class="dim">Alvos <span id="kills">0</span> / <span id="targetKills">14</span></div>
-  </div>
-  <div id="bossWrap">
-    <div id="bossTitle">COMANDANTE HOSTIL</div>
-    <div id="bossBar"><div id="bossFill"></div></div>
-  </div>
-  <div id="bottomLeft" class="panel">
-    <div><strong>Objetivo:</strong> avance pela área, neutralize as ameaças e derrote o comandante inimigo.</div>
-    <div id="mobileHint">Arraste a tela para mirar • ATIRAR para disparar • RECARREGAR para recarregar</div>
-  </div>
-  <div id="bottomRight" class="panel">
-    <div class="small">MUNIÇÃO</div>
-    <div class="big" id="ammo">24 / 120</div>
-    <div class="dim">Vida <span id="healthText">100</span>%</div>
-    <div id="healthWrap"><div id="healthFill"></div></div>
-  </div>
-</div>
-<div id="controls">
-  <div id="leftControls">
-    <button class="control" data-key="a">◀</button>
-    <button class="control" data-key="d">▶</button>
-  </div>
-  <div id="rightControls">
-    <button id="reloadBtn" class="control">RECARREGAR</button>
-    <button id="fireBtn" class="control">ATIRAR</button>
-  </div>
-</div>
-<div id="menu">
-  <div class="tag">FPS PARA NAVEGADOR • VISUAL MELHORADO • CELULAR E PC</div>
-  <div class="brand">NARDES GAMES</div>
-  <h1>SHADOW<br>FORCE</h1>
-  <p class="lead"><strong>OPERAÇÃO NOTURNA</strong> — campanha de ação com personagens ilustrados detalhados, iluminação dramática e interface tática. Jogue no navegador.</p>
-  <div class="actions">
-    <button id="startBtn" class="btn primary">INICIAR MISSÃO</button>
-    <button id="tutorialBtn" class="btn secondary">COMO JOGAR</button>
-  </div>
-</div>
-<div id="endScreen">
-  <div class="small" id="endTag">MISSÃO FINALIZADA</div>
-  <h1 id="endTitle" style="margin-top:10px">Vitória</h1>
-  <p id="endText" class="lead" style="text-align:center">Você concluiu a operação.</p>
-  <div class="actions" style="justify-content:center">
-    <button id="restartBtn" class="btn primary">JOGAR NOVAMENTE</button>
-  </div>
-</div>
-<div id="overlayMessage"></div>
-<script>
-const $=id=>document.getElementById(id);
-const canvas=$('game'), ctx=canvas.getContext('2d');
-let W=0,H=0,DPR=Math.max(1,Math.min(2,window.devicePixelRatio||1));
-function resize(){W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);} addEventListener('resize',resize); resize();
-const state={};
-function initState(){
-  Object.assign(state,{active:false,ended:false,playerX:0,angle:0,health:100,ammo:24,reserve:120,kills:0,targetKills:14,score:0,enemies:[],spawnTimer:.6,fireCd:0,damageFlash:0,muzzleFlash:0,messageT:0,time:0,aimDrag:null,keys:{},hitMarker:0,bossSpawned:false,boss:null,weather:[],roadOffset:0});
-  for(let i=0;i<70;i++) state.weather.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.1+.6,spd:Math.random()*300+220,a:Math.random()*.35+.08});
-}
-initState();
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function lerp(a,b,t){return a+(b-a)*t}
-function rand(a,b){return a+Math.random()*(b-a)}
-function setMessage(m){$('overlayMessage').textContent=m;$('overlayMessage').style.display='flex';state.messageT=1.6;}
-function updateHud(){
-  $('ammo').textContent=`${state.ammo} / ${state.reserve}`;
-  $('kills').textContent=state.kills;
-  $('targetKills').textContent=state.targetKills;
-  $('score').textContent=String(Math.floor(state.score)).padStart(4,'0');
-  $('healthText').textContent=Math.round(state.health);
-  $('healthFill').style.width=`${state.health}%`;
-  $('healthFill').style.background = state.health>35 ? 'linear-gradient(90deg,#67dc98,#2dbd73)' : 'linear-gradient(90deg,#ffb16f,#f1533c)';
-  $('progressFill').style.width=`${(state.kills/state.targetKills)*100}%`;
-  $('missionText').textContent = state.boss ? 'Derrote o comandante hostil.' : 'Elimine os hostis e sobreviva ao comandante.';
-  $('bossWrap').style.display = state.boss ? 'block' : 'none';
-  if(state.boss){ $('bossFill').style.width = `${(state.boss.health/state.boss.maxHealth)*100}%`; }
-}
-function resetGame(){
-  initState();
-  state.active=true; $('menu').classList.add('hidden'); $('endScreen').style.display='none'; updateHud(); setMessage('Missão iniciada');
-}
-function endGame(win){
-  state.active=false; state.ended=true;
-  $('endScreen').style.display='flex';
-  $('endTag').textContent=win?'OPERAÇÃO CONCLUÍDA':'OPERAÇÃO FALHOU';
-  $('endTitle').textContent=win?'Vitória':'Derrota';
-  $('endText').textContent=win ? `Pontuação final: ${Math.floor(state.score)}. Você neutralizou ${state.kills} alvos e concluiu a missão.` : `Você foi abatido. Pontuação final: ${Math.floor(state.score)}.`;
-}
-function spawnEnemy(type='normal'){
-  if(type==='boss'){
-    state.boss={type:'boss',x:rand(-.2,.2),z:10.5,speed:.42,phase:0,shootCd:1.2,hit:0,dead:false,health:24,maxHealth:24};
-    setMessage('Comandante inimigo localizado');
-    updateHud();
-    return;
-  }
-  state.enemies.push({type:'normal',x:rand(-.95,.95),z:rand(6.5,12),speed:rand(.8,1.35),phase:Math.random()*6.28,shootCd:rand(1.2,2.6),hit:0,health:1,skin:Math.floor(rand(0,4)),dead:false});
-}
-function enemyScreenData(e){
-  const relX=e.x-state.playerX;
-  const size=clamp(H/(e.z*(e.type==='boss'?3.0:3.7)), e.type==='boss'?62:34, e.type==='boss'?310:238);
-  const x=W/2 + relX*(W*.34/e.z) + state.angle*118;
-  const y=H*.66 - (H*.12/e.z);
-  const visible=x>-size && x<W+size && e.z>.7 && e.z<25;
-  return {x,y,size,visible};
-}
-function shoot(){
-  if(!state.active || state.fireCd>0) return;
-  if(state.ammo<=0){ setMessage('Sem munição'); reload(); return; }
-  state.fireCd=.16; state.ammo--; state.muzzleFlash=1; updateHud();
-  const targetX=W/2;
-  let best=null,bestScore=1e9,isBoss=false;
-  const all = state.boss ? [...state.enemies, state.boss] : [...state.enemies];
-  for(const e of all){
-    const p=enemyScreenData(e); if(!p.visible) continue;
-    const score = Math.abs(p.x-targetX)+Math.abs(p.y-p.size*.12-H*.5)*.15;
-    const hitRadius = p.size*(e.type==='boss'?.54:.42);
-    if(score<hitRadius && score<bestScore){ best=e; bestScore=score; isBoss=e.type==='boss'; }
-  }
-  if(best){
-    best.hit=1; state.hitMarker=1; $('hitMarker').style.opacity='1';
-    if(isBoss){
-      best.health--; state.score+=45; if(best.health<=0){ state.score+=450; state.boss=null; updateHud(); endGame(true); return; }
-    }else{
-      state.score+=100; state.kills++; const idx=state.enemies.indexOf(best); if(idx>-1) state.enemies.splice(idx,1); if(Math.random()<.3) state.reserve=Math.min(180,state.reserve+6);
-    }
-    if(state.kills>=state.targetKills && !state.bossSpawned){ state.bossSpawned=true; spawnEnemy('boss'); }
-    updateHud();
-  }
-}
-function reload(){
-  if(state.ammo>=24 || state.reserve<=0) return;
-  const need=24-state.ammo; const take=Math.min(need,state.reserve); state.ammo+=take; state.reserve-=take; updateHud(); setMessage('Recarregando');
-}
-function update(dt){
-  if(state.active){
-    state.time+=dt; state.roadOffset+=dt*6;
-    const move=(state.keys['d']?1:0)-(state.keys['a']?1:0); state.playerX=clamp(state.playerX+move*dt*2.1,-1.7,1.7); state.angle=clamp(state.angle,-1,1);
-    state.fireCd=Math.max(0,state.fireCd-dt); if(state.keys.fire)shoot(); state.muzzleFlash=Math.max(0,state.muzzleFlash-dt*9); state.damageFlash=Math.max(0,state.damageFlash-dt*2.2); state.hitMarker=Math.max(0,state.hitMarker-dt*6);
-    $('hitMarker').style.opacity = state.hitMarker>0 ? String(state.hitMarker) : '0';
-    state.spawnTimer-=dt;
-    if(!state.boss && state.kills<state.targetKills && state.enemies.length<7 && state.spawnTimer<=0){ spawnEnemy(); state.spawnTimer=rand(.42,.98); }
-    for(let i=state.enemies.length-1;i>=0;i--){
-      const e=state.enemies[i]; e.z-=dt*e.speed; e.phase+=dt*5.2; e.hit=Math.max(0,e.hit-dt*3); e.shootCd-=dt;
-      if(e.z<1.7 && e.shootCd<=0){ state.health=clamp(state.health-rand(7,12),0,100); state.damageFlash=Math.min(1,state.damageFlash+.9); e.shootCd=rand(1.2,2.0); setMessage('Você foi atingido'); }
-      if(e.z<.7) state.enemies.splice(i,1);
-    }
-    if(state.boss){
-      const b=state.boss; b.z=Math.max(3.5,b.z-dt*b.speed); b.phase+=dt*3.5; b.hit=Math.max(0,b.hit-dt*2.5); b.shootCd-=dt; b.x=Math.sin(state.time*.8)*.35;
-      if(b.shootCd<=0){ state.health=clamp(state.health-rand(10,16),0,100); state.damageFlash=Math.min(1,state.damageFlash+1); b.shootCd=rand(.85,1.25); setMessage('Fogo pesado inimigo'); }
-    }
-    if(state.health<=0) endGame(false);
-    state.score+=dt*7;
-    updateHud();
-  }
-  for(const w of state.weather){ w.y+=w.spd*dt; w.x-=w.spd*dt*.12; if(w.y>H+20||w.x<-20){ w.y=-10; w.x=Math.random()*W+20; } }
-  if(state.messageT>0){ state.messageT-=dt; if(state.messageT<=0) $('overlayMessage').style.display='none'; }
-}
-function roundedRect(x,y,w,h,r,fill){ ctx.fillStyle=fill; ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); ctx.fill(); }
-function drawBackground(){
-  const sky=ctx.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#141c29'); sky.addColorStop(.46,'#26394a'); sky.addColorStop(.75,'#37444d'); sky.addColorStop(1,'#11161b'); ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-  const sun=ctx.createRadialGradient(W*.77,H*.26,0,W*.77,H*.26,H*.16); sun.addColorStop(0,'rgba(255,188,101,.85)'); sun.addColorStop(.45,'rgba(255,150,48,.24)'); sun.addColorStop(1,'rgba(255,160,52,0)'); ctx.fillStyle=sun; ctx.fillRect(0,0,W,H);
-  for(let side of [-1,1]){
-    for(let i=0;i<8;i++){
-      const depth=(i+1)/8,bw=lerp(220,54,depth),bh=lerp(H*.48,H*.11,depth),baseX=side<0?lerp(-20,W*.37,depth)-bw*.55:lerp(W+20,W*.63,depth)-bw*.45,y=lerp(H*.60,H*.34,depth)-bh;
-      ctx.fillStyle=i%2?`rgba(30,39,47,${1-depth*.48})`:`rgba(54,65,74,${1-depth*.5})`; ctx.fillRect(baseX,y,bw,bh);
-      for(let r=0;r<5;r++) for(let c=0;c<3;c++){ ctx.fillStyle=`rgba(255,187,112,${.06+((i+r+c)%3)*.035})`; ctx.fillRect(baseX+18+c*(bw/3.4),y+18+r*(bh/6.3),bw*.12,bh*.06); }
-      ctx.fillStyle='rgba(255,138,59,.08)'; ctx.fillRect(baseX+bw*.12,y-8,bw*.05,8);
-    }
-  }
-  ctx.fillStyle='#1b222a'; ctx.beginPath(); ctx.moveTo(W*.26,H); ctx.lineTo(W*.45,H*.54); ctx.lineTo(W*.55,H*.54); ctx.lineTo(W*.74,H); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#30353b'; ctx.beginPath(); ctx.moveTo(W*.33,H); ctx.lineTo(W*.47,H*.54); ctx.lineTo(W*.53,H*.54); ctx.lineTo(W*.67,H); ctx.closePath(); ctx.fill();
-  for(let i=0;i<12;i++){ const d=((i+state.roadOffset)%12)/12; const y=lerp(H*.58,H*.98,d*d); const lw=lerp(4,18,d),lh=lerp(10,36,d); ctx.fillStyle='rgba(241,214,145,.84)'; ctx.fillRect(W/2-lw/2,y,lw,lh); }
-  ctx.strokeStyle='rgba(126,142,156,.35)'; ctx.lineWidth=2; for(const side of [-1,1]){ ctx.beginPath(); ctx.moveTo(side<0?W*.23:W*.77,H); ctx.lineTo(side<0?W*.43:W*.57,H*.54); ctx.stroke(); }
-  for(const w of state.weather){ ctx.strokeStyle=`rgba(190,215,255,${w.a})`; ctx.lineWidth=w.s; ctx.beginPath(); ctx.moveTo(w.x,w.y); ctx.lineTo(w.x+w.s*2,w.y+w.s*12); ctx.stroke(); }
-}
-function drawHuman(x,y,s,e){
-ctx.save();ctx.translate(x,y);let k=s/120;ctx.scale(k,k);let step=Math.sin(e.phase)*8;let skin=['#c99b7e','#ae8065','#80604d','#e0b399'][e.skin||0];let boss=e.type==='boss';
-function limb(ax,ay,bx,by,w,c){ctx.lineCap='round';ctx.strokeStyle='#14191d';ctx.lineWidth=w+2;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
-function oval(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
-function material(x,y,w,h,a,b){let g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(.48,b);g.addColorStop(1,'#1b2428');return g}
-oval(0,88,25,6,'#0006');limb(-9,28,-12,51+step,16,'#4a514e');limb(-12,51+step,-14,79,12,'#383e3e');limb(9,28,12,51-step,16,'#555d57');limb(12,51-step,14,79,12,'#353d3b');roundedRect(-22,76,16,9,3,'#13191c');roundedRect(7,76,17,9,3,'#13191c');roundedRect(-24,-15,48,48,10,material(-24,-15,48,48,'#85908a',boss?'#586e7e':'#4e5b54'));limb(-22,-9,-31,10+step*.2,15,'#57615a');limb(22,-9,31,10-step*.2,15,'#505d57');limb(-31,10+step*.2,-12,20,12,'#424c46');limb(31,10-step*.2,13,20,12,'#424d48');roundedRect(-17,-12,34,42,4,material(-17,-12,34,42,'#606d63','#343f39'));for(let i=0;i<3;i++){roundedRect(-15+i*10,9,9,14,2,'#73796b');ctx.fillStyle='#333c35';ctx.fillRect(-14+i*10,12,7,2)}ctx.fillStyle='#252f2b';ctx.fillRect(-22,27,44,5);ctx.fillStyle='#a4a497';ctx.fillRect(-3,27,7,5);roundedRect(-19,12,40,7,2,'#141c22');roundedRect(18,14,14,3,1,'#141c22');oval(-12,18,5,4,skin);oval(12,17,5,4,skin);roundedRect(-5,-24,10,13,3,skin);oval(0,-32,13,17,'#624a3b');let face=ctx.createRadialGradient(-4,-36,1,0,-31,17);face.addColorStop(0,'#f0c2a1');face.addColorStop(.58,skin);face.addColorStop(1,'#5a4036');oval(0,-32,11,15,face);oval(-11,-32,2,4,skin);oval(11,-32,2,4,skin);limb(-7,-35,-2,-35,1.2,'#43362e');limb(2,-35,7,-35,1.2,'#43362e');oval(-5,-32,2.2,1.1,'#dfddd4');oval(5,-32,2.2,1.1,'#dfddd4');oval(-5,-32,1,1,'#242c2a');oval(5,-32,1,1,'#242c2a');limb(0,-32,-1,-27,1.5,'#805b46');limb(-3,-23,3,-23,1,'#704a3d');let helmet=material(-15,-50,30,22,'#7e8b84','#394840');ctx.fillStyle=helmet;ctx.beginPath();ctx.ellipse(0,-40,15,12,0,Math.PI,2*Math.PI);ctx.fill();roundedRect(-15,-42,30,4,1,'#353e39');limb(-11,-40,-10,-25,2,'#333a35');limb(11,-40,10,-25,2,'#333a35');if(boss){ctx.strokeStyle='#dca864';ctx.lineWidth=1;ctx.strokeRect(-35,-54,70,145)}ctx.restore();
-}
-function drawWeapon(){
-  const sway=Math.sin(state.time*7)*3; ctx.fillStyle='#10161b'; ctx.beginPath(); ctx.moveTo(W*.57,H); ctx.lineTo(W*.58,H*.81); ctx.lineTo(W*.51,H*.67+sway); ctx.lineTo(W*.55,H*.62+sway); ctx.lineTo(W*.64,H*.67); ctx.lineTo(W*.78,H); ctx.closePath(); ctx.fill();
-  const grad=ctx.createLinearGradient(W*.54,H*.6,W*.74,H); grad.addColorStop(0,'#4d5962'); grad.addColorStop(.55,'#1c242c'); grad.addColorStop(1,'#0c1117'); ctx.fillStyle=grad; ctx.beginPath(); ctx.moveTo(W*.51,H*.67+sway); ctx.lineTo(W*.55,H*.62+sway); ctx.lineTo(W*.64,H*.68); ctx.lineTo(W*.61,H*.77); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#242d34'; ctx.fillRect(W*.548,H*.59+sway,W*.02,H*.065); ctx.fillStyle='#12171c'; ctx.fillRect(W*.58,H*.72,W*.03,H*.15);
-  if(state.muzzleFlash>0){ const a=state.muzzleFlash, flash=ctx.createRadialGradient(W*.548,H*.59+sway,0,W*.548,H*.59+sway,H*.09*a+18); flash.addColorStop(0,`rgba(255,245,210,${.92*a})`); flash.addColorStop(.35,`rgba(255,181,74,${.74*a})`); flash.addColorStop(1,'rgba(255,160,50,0)'); ctx.fillStyle=flash; ctx.beginPath(); ctx.arc(W*.548,H*.59+sway,50*a+12,0,Math.PI*2); ctx.fill(); }
-}
-function drawRadar(){
-  const x=W-96, y=(W<720?172:114), size=70; roundedRect(x,y,size,size,14,'rgba(9,14,18,.56)'); ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.strokeRect(x+1,y+1,size-2,size-2); ctx.strokeStyle='rgba(97,246,181,.26)'; ctx.beginPath(); ctx.arc(x+size/2,y+size/2,size*.38,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x+size/2,y+8); ctx.lineTo(x+size/2,y+size-8); ctx.moveTo(x+8,y+size/2); ctx.lineTo(x+size-8,y+size/2); ctx.stroke(); ctx.fillStyle='#6cf5b3'; ctx.beginPath(); ctx.arc(x+size/2+state.playerX*10,y+size/2,3,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#ff9355'; for(const e of state.enemies.slice(0,5)){ const px=x+size/2+e.x*18, py=y+size/2-clamp(30-e.z*2.7,-24,24); ctx.beginPath(); ctx.arc(px,py,2.5,0,Math.PI*2); ctx.fill(); } if(state.boss){ ctx.fillStyle='#ffd26a'; ctx.beginPath(); ctx.arc(x+size/2+state.boss.x*20,y+size/2-clamp(30-state.boss.z*2.4,-26,20),3.4,0,Math.PI*2); ctx.fill(); }
-}
-function drawScene(){
-  drawBackground(); const all=[...state.enemies]; if(state.boss) all.push(state.boss); all.sort((a,b)=>b.z-a.z); for(const e of all){ const p=enemyScreenData(e); if(!p.visible) continue; drawHuman(p.x,p.y,p.size,e); }
-  drawWeapon(); drawRadar(); const vignette=ctx.createRadialGradient(W/2,H/2,H*.22,W/2,H/2,Math.max(W,H)*.7);vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'rgba(0,0,0,.64)');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H); if(state.damageFlash>0){ ctx.fillStyle=`rgba(170,24,24,${state.damageFlash*.22})`; ctx.fillRect(0,0,W,H); }
-}
-let last=performance.now(); function loop(now){ const dt=Math.min(.033,(now-last)/1000); last=now; update(dt); drawScene(); requestAnimationFrame(loop);} requestAnimationFrame(loop);
-$('startBtn').onclick=resetGame; $('restartBtn').onclick=resetGame; $('tutorialBtn').onclick=()=>setMessage('Arraste a tela para mirar. Use ATIRAR para disparar e RECARREGAR para recarregar.'); $('fireBtn').onpointerdown=e=>{e.preventDefault(); state.keys.fire=true; shoot(); if(e.target.setPointerCapture)e.target.setPointerCapture(e.pointerId)}; $('fireBtn').onpointerup=$('fireBtn').onpointercancel=$('fireBtn').onlostpointercapture=()=>state.keys.fire=false; $('reloadBtn').onclick=reload;
-document.querySelectorAll('[data-key]').forEach(btn=>{ btn.onpointerdown=e=>{state.keys[btn.dataset.key]=true; if(btn.setPointerCapture) btn.setPointerCapture(e.pointerId)}; btn.onpointerup=btn.onpointercancel=()=>state.keys[btn.dataset.key]=false;});
-addEventListener('keydown',e=>{ const k=e.key.toLowerCase(); if(k==='a'||k==='d') state.keys[k]=true; if(e.code==='Space'){ e.preventDefault(); shoot(); } if(k==='r') reload(); }); addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); if(k==='a'||k==='d') state.keys[k]=false; }); addEventListener('blur',()=>state.keys={});
-canvas.onpointerdown=e=>{ if(!state.active) return; state.aimDrag=e.clientX; if(canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); };
-canvas.onpointermove=e=>{ if(!state.active || state.aimDrag===null) return; state.angle=clamp(state.angle+(e.clientX-state.aimDrag)*.0042,-1,1); state.aimDrag=e.clientX; };
-canvas.onpointerup=canvas.onpointercancel=()=>state.aimDrag=null;
-updateHud();
-</script>
-</body>
-</html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><title>Shadow Force | V6 3D</title><style>
+*{box-sizing:border-box}body{margin:0;background:#090e14;color:#fff;font:14px Arial,sans-serif;overflow:hidden;touch-action:none}canvas{display:block;touch-action:none}#menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:6vw;background:linear-gradient(90deg,#080d15f5,#080d1588 50%,transparent);z-index:5}h1{font-size:clamp(42px,9vw,100px);line-height:.86;margin:12px 0;font-style:italic;letter-spacing:-.06em}small{color:#eaa363;letter-spacing:4px;font-weight:bold}p{max-width:440px;color:#bbc5d0}button{background:#e59b50;border:0;border-radius:5px;padding:14px 20px;font-weight:bold;color:#111;touch-action:none}#hud{position:absolute;inset:0;pointer-events:none;padding:12px;display:none}#top{display:flex;justify-content:space-between;gap:8px}.panel{padding:8px 12px;background:#101721b8;border-top:2px solid #e49b52;min-width:80px}#aim{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);color:white;font-size:22px;line-height:22px;text-align:center}#bottom{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}#move{display:grid;grid-template-columns:repeat(3,44px);gap:4px}#move button{background:#172534d9;color:white;padding:12px 0;border:1px solid #77828a}#fire{border-radius:50%;width:76px;height:76px}#reload{background:#20303e;color:white}#msg{position:absolute;top:25%;left:50%;transform:translateX(-50%);font-weight:bold;text-shadow:0 2px 5px black;text-align:center}#status{color:#d6a77f;font-size:12px}#end{display:none;position:absolute;inset:0;background:#080d15df;z-index:6;align-items:center;justify-content:center;flex-direction:column}#end h2{font-size:40px}#flash{position:absolute;inset:0;pointer-events:none;background:#a90000;opacity:0}
+</style></head><body><div id="menu"><small>NARDES GAMES • V6 / MOTOR 3D</small><h1>SHADOW<br>FORCE</h1><p>OPERAÇÃO INDUSTRIAL — explore uma arena tridimensional, enfrente patrulhas fictícias e conclua a missão.</p><div><button id="start" disabled>CARREGANDO 3D...</button></div><p id="status">Carregando motor gráfico. Conexão necessária na primeira abertura.</p><p>PC: WASD, mouse, espaço e R. Celular: setas, arraste para mirar e botão atirar.</p><a href="classic.html" style="color:#c5cbd4;font-size:12px">Abrir versão clássica</a></div><div id="hud"><div id="top"><div class="panel"><small>VIDA</small><br><b id="hp">100</b></div><div class="panel"><small>OPERAÇÃO 01</small><br>ALVOS <b id="kills">0 / 8</b></div><div class="panel"><small>MUNIÇÃO</small><br><b id="ammo">24 / 96</b></div></div><div id="aim">+</div><div id="msg"></div><div id="bottom"><div id="move"><span></span><button data-k="w">▲</button><span></span><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div><div><button id="reload">RECARREGAR</button> <button id="fire">ATIRAR</button></div></div></div><div id="flash"></div><div id="end"><h2 id="result"></h2><button id="restart">NOVA MISSÃO</button></div>
+<script>window.addEventListener('error',function(e){document.getElementById('status').textContent='Falha ao carregar 3D. Utilize a versão clássica ou atualize o Safari.'});</script>
+<script type="module">
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+const $=id=>document.getElementById(id), scene=new T.Scene();scene.background=new T.Color(0x303d4a);scene.fog=new T.FogExp2(0x303d4a,.026);
+const camera=new T.PerspectiveCamera(73,innerWidth/innerHeight,.05,150), renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;document.body.prepend(renderer.domElement);
+scene.add(new T.HemisphereLight(0xb4d2ed,0x514331,2.1));const sun=new T.DirectionalLight(0xffd0a0,3.4);sun.position.set(-18,24,-12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30});scene.add(sun);
+const mat=(c,r=.85,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function mesh(g,m,x,y,z,parent=scene){const a=new T.Mesh(g,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a}
+const wall=mat(0x59616a), dark=mat(0x303740), metal=mat(0x303c46,.55,.6), glass=mat(0x183b4e,.3,.4), rust=mat(0x77513c), floor=mat(0x62615c);const box=(w,h,d,m,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+box(65,.2,90,floor,0,-.1,-20);const obstacles=[];
+function building(x,z,w,h,d){box(w,h,d,wall,x,h/2,z);obstacles.push({x,z,w,d});box(w+.2,.2,d+.2,metal,x,h,z);for(let i=0;i<Math.floor(h/1.6);i++)for(let j=0;j<Math.floor(d/2.2);j++){box(.08,.65,1.25,glass,x+(x<0?w/2:-w/2),1.1+i*1.6,z-d/2+1+j*2.2)}for(let j=0;j<Math.floor(d/3);j++)box(.2,h,.16,dark,x+(x<0?w/2:-w/2),h/2,z-d/2+j*3)}
+for(let j=0;j<5;j++){building(-12,-j*15,10,6+(j%3)*2,12);building(12,-j*15,10,7+(j%2)*3,12)}
+for(let i=0;i<12;i++){let x=(i%2?1:-1)*(4.9+i%3*.3),z=-5-i*4.5;box(1.8,1.5,2.2,i%2?rust:metal,x,.75,z);for(let k=0;k<5;k++)box(1.85,.04,2.25,dark,x,.12+k*.28,z)}
+for(let i=0;i<20;i++)box(.09,.012,1.7,mat(0xc1ac78),0,.015,5-i*3);
+for(let i=0;i<7;i++){let z=2-i*10;box(.13,5,.13,metal,-6,2.5,z);box(1.1,.13,.25,metal,-5.5,5,z);let light=new T.PointLight(0xffaa56,13,12,2);light.position.set(-5.1,4.8,z);scene.add(light)}
+let enemies=[],keys={},yaw=0,pitch=0,active=false,hp=100,ammo=24,reserve=96,kills=0,cool=0,shooting=false,drag=null,last=performance.now(),audio;
+const uniform=mat(0x485449), vest=mat(0x26332d), boot=mat(0x202629), skin=mat(0xbd9279,.8), helmet=mat(0x37433c), black=mat(0x171e23,.5,.3);
+function capsule(rad,len,m,x,y,z,p){return mesh(new T.CapsuleGeometry(rad,len,4,10),m,x,y,z,p)}
+function human(x,z){let g=new T.Group();scene.add(g);g.position.set(x,0,z);let torso=capsule(.22,.35,uniform,0,1.15,0,g);box(.43,.48,.27,vest,0,1.19,.04,g);for(let i=0;i<3;i++)box(.11,.17,.09,uniform,-.13+i*.13,1.13,.21,g);capsule(.065,.09,skin,0,1.51,0,g);mesh(new T.SphereGeometry(.125,18,12),skin,0,1.67,0,g).scale.set(.87,1.15,.95);mesh(new T.SphereGeometry(.145,16,10,0,Math.PI*2,0,Math.PI*.55),helmet,0,1.72,0,g);for(let side of [-1,1]){box(.032,.021,.012,black,side*.047,1.685,.113,g);capsule(.024,.035,skin,side*.105,1.65,0,g)}capsule(.025,.04,skin,0,1.65,.114,g);box(.064,.012,.013,mat(0x6a453c),0,1.60,.109,g);
+let legs=[];for(let side of [-1,1]){let hip=new T.Group();hip.position.set(side*.115,.88,0);g.add(hip);capsule(.105,.25,uniform,0,-.19,0,hip);capsule(.083,.24,uniform,0,-.52,0,hip);box(.19,.15,.3,boot,0,-.77,.055,hip);legs.push(hip);let arm=capsule(.077,.31,uniform,side*.29,1.17,.05,g);arm.rotation.z=side*.32;let fore=capsule(.061,.22,uniform,side*.24,1.05,.22,g);fore.rotation.x=Math.PI*.43;capsule(.056,.08,skin,side*.15,1.08,.35,g)}
+box(.085,.1,.49,black,.13,1.12,.33,g);return {g,legs,phase:Math.random()*6,health:2,attack:1+Math.random()*2}}
+const gun=new T.Group();camera.add(gun);scene.add(camera);box(.14,.13,.52,black,.24,-.23,-.47,gun);box(.075,.07,.44,metal,.24,-.19,-.78,gun);box(.08,.12,.1,black,.24,-.15,-.39,gun);box(.11,.22,.15,black,.24,-.35,-.45,gun);capsule(.08,.22,uniform,.33,-.32,-.36,gun).rotation.x=1.2;const muzzle=new T.PointLight(0xffb34b,0,4);muzzle.position.set(.24,-.19,-1.05);gun.add(muzzle);
+function hud(){$('hp').textContent=Math.ceil(hp);$('kills').textContent=kills+' / 8';$('ammo').textContent=ammo+' / '+reserve}
+function message(t){$('msg').textContent=t;setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},1300)}
+function sound(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';o.frequency.setValueAtTime(105,audio.currentTime);o.frequency.exponentialRampToValueAtTime(35,audio.currentTime+.09);g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.1);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.11)}catch(e){}}
+function reset(){enemies.forEach(e=>scene.remove(e.g));enemies=[];for(let i=0;i<8;i++)enemies.push(human((i%2?1:-1)*(1.2+i%3),-8-i*5));camera.position.set(0,1.65,5);yaw=0;pitch=0;camera.rotation.set(0,0,0);hp=100;ammo=24;reserve=96;kills=0;cool=0;active=true;shooting=false;keys={};$('menu').style.display='none';$('end').style.display='none';$('hud').style.display='block';hud()}
+function finish(win){active=false;shooting=false;$('end').style.display='flex';$('result').textContent=win?'MISSÃO CONCLUÍDA':'MISSÃO ENCERRADA'}
+function reload(){let n=Math.min(24-ammo,reserve);if(n>0){ammo+=n;reserve-=n;hud();message('MUNIÇÃO RECARREGADA')}}
+const ray=new T.Raycaster();function fire(){if(!active||cool>0)return;if(!ammo){reload();return}ammo--;cool=.18;sound();muzzle.intensity=9;gun.position.z=.07;ray.setFromCamera(new T.Vector2(),camera);let hits=ray.intersectObjects(enemies.map(e=>e.g),true);if(hits.length){let obj=hits[0].object;while(obj.parent&& !enemies.some(e=>e.g===obj))obj=obj.parent;let e=enemies.find(e=>e.g===obj);if(e){e.health--;message('ACERTO');if(e.health<=0){scene.remove(e.g);enemies=enemies.filter(a=>a!==e);kills++;if(kills===8)finish(true)}}}hud()}
+function look(dx,dy){yaw-=dx*.004;pitch=Math.max(-.8,Math.min(.8,pitch-dy*.003));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}
+function step(dt){if(!active)return;cool=Math.max(0,cool-dt);muzzle.intensity*=.65;gun.position.z*=.8;let x=(keys.d?1:0)-(keys.a?1:0),z=(keys.s?1:0)-(keys.w?1:0);camera.position.x=T.MathUtils.clamp(camera.position.x+(x*Math.cos(yaw)+z*Math.sin(yaw))*dt*5,-4.2,4.2);camera.position.z=T.MathUtils.clamp(camera.position.z+(-x*Math.sin(yaw)+z*Math.cos(yaw))*dt*5,-54,7);if(shooting||keys[' '])fire();for(let e of enemies){let dx=camera.position.x-e.g.position.x,dz=camera.position.z-e.g.position.z,d=Math.hypot(dx,dz);e.g.rotation.y=Math.atan2(dx,dz);if(d>3&&d<24){e.g.position.x+=dx/d*dt*.75;e.g.position.z+=dz/d*dt*.75;e.phase+=dt*5;e.legs[0].rotation.x=Math.sin(e.phase)*.35;e.legs[1].rotation.x=-Math.sin(e.phase)*.35}e.attack-=dt;if(d<10&&e.attack<0){e.attack=2.5+Math.random()*2;hp=Math.max(0,hp-5);$('flash').style.opacity='.3';setTimeout(()=>$('flash').style.opacity='0',120);hud();if(hp===0)finish(false)}}}
+renderer.domElement.addEventListener('pointerdown',e=>{if(active){drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(drag){look(e.clientX-drag.x,e.clientY-drag.y);drag={x:e.clientX,y:e.clientY}}});renderer.domElement.addEventListener('pointerup',()=>drag=null);renderer.domElement.addEventListener('pointercancel',()=>drag=null);document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[b.dataset.k]=false});$('fire').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);shooting=true;fire()};$('fire').onpointerup=$('fire').onpointercancel=$('fire').onlostpointercapture=()=>shooting=false;$('reload').onclick=reload;addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='r')reload()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>{keys={};shooting=false;drag=null});addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});$('start').onclick=reset;$('restart').onclick=reset;camera.position.set(0,1.65,5);for(let i=0;i<3;i++)enemies.push(human(i-1,-5-i*2));$('start').disabled=false;$('start').textContent='INICIAR MISSÃO 3D';$('status').textContent='MOTOR WEBGL • PRONTO';function frame(now){step(Math.min(.05,(now-last)/1000));last=now;renderer.render(scene,camera);requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></body></html>
