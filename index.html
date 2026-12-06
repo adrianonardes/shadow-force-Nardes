@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>NARDES — SHADOW FORCE V4</title>
+<title>NARDES — SHADOW FORCE V5</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#06090f;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden;touch-action:none}
@@ -66,7 +66,9 @@ h1{font-size:clamp(44px,10vw,104px);line-height:.87;margin:14px 0 10px;letter-sp
   #bossWrap{top:142px;width:min(86vw,340px)}
 }
 </style>
-</head>
+<style>
+#menu{background:linear-gradient(90deg,#070b12f5 0%,#070b12bb 46%,#070b1230 100%);border-left:5px solid #ff9e42}#menu h1{font-style:italic;font-weight:1000;letter-spacing:-.075em;text-shadow:0 8px 45px #000}#menu .tag{border-radius:4px;letter-spacing:2px;font-size:10px} .panel{border-radius:5px;background:#080d16aa;border-top:2px solid #d48b46;backdrop-filter:blur(4px)}#crosshair{width:24px;height:24px}#crosshair:before{left:11px;height:24px;background:linear-gradient(white 30%,transparent 30%,transparent 70%,white 70%)}#crosshair:after{top:11px;width:24px;background:linear-gradient(90deg,white 30%,transparent 30%,transparent 70%,white 70%)}#bottomLeft{bottom:100px;max-width:220px}#bottomRight{bottom:112px}#fireBtn{font-size:13px}#reloadBtn{font-size:10px} @media(max-height:500px){#topLeft{min-width:0;padding:7px 9px}#topLeft .big{font-size:15px}#topLeft .dim{display:none}#topCenter{top:8px;min-width:0;width:32%;padding:6px}#topCenter .mid{font-size:10px}#topRight{min-width:0;padding:7px 9px}#topRight .big{font-size:17px}#bottomLeft{display:none}#bottomRight{bottom:105px;padding:7px;min-width:90px}#bottomRight .big{font-size:17px}#bossWrap{top:75px}#menu .lead{font-size:13px;margin:4px 0}#menu h1{font-size:56px}#menu .tag{margin-bottom:4px}#menu .actions{margin-top:8px}}
+</style></head>
 <body>
 <canvas id="game"></canvas>
 <div id="crosshair"><i></i></div>
@@ -93,7 +95,7 @@ h1{font-size:clamp(44px,10vw,104px);line-height:.87;margin:14px 0 10px;letter-sp
   </div>
   <div id="bottomLeft" class="panel">
     <div><strong>Objetivo:</strong> avance pela área, neutralize as ameaças e derrote o comandante inimigo.</div>
-    <div id="mobileHint">Arraste a tela para mirar • FIRE para atirar • RELOAD para recarregar</div>
+    <div id="mobileHint">Arraste a tela para mirar • ATIRAR para disparar • RECARREGAR para recarregar</div>
   </div>
   <div id="bottomRight" class="panel">
     <div class="small">MUNIÇÃO</div>
@@ -108,15 +110,15 @@ h1{font-size:clamp(44px,10vw,104px);line-height:.87;margin:14px 0 10px;letter-sp
     <button class="control" data-key="d">▶</button>
   </div>
   <div id="rightControls">
-    <button id="reloadBtn" class="control">RELOAD</button>
-    <button id="fireBtn" class="control">FIRE</button>
+    <button id="reloadBtn" class="control">RECARREGAR</button>
+    <button id="fireBtn" class="control">ATIRAR</button>
   </div>
 </div>
 <div id="menu">
   <div class="tag">FPS PARA NAVEGADOR • VISUAL MELHORADO • CELULAR E PC</div>
   <div class="brand">NARDES GAMES</div>
   <h1>SHADOW<br>FORCE</h1>
-  <p class="lead">Versão <strong>V4</strong> com ambientação mais cinematográfica, inimigos humanos mais detalhados, efeitos de tiro, pontuação, mini-chefe e jogabilidade otimizada para iPhone e navegador.</p>
+  <p class="lead"><strong>OPERAÇÃO NOTURNA</strong> — campanha de ação com personagens ilustrados detalhados, iluminação dramática e interface tática. Jogue no navegador.</p>
   <div class="actions">
     <button id="startBtn" class="btn primary">INICIAR MISSÃO</button>
     <button id="tutorialBtn" class="btn secondary">COMO JOGAR</button>
@@ -258,24 +260,11 @@ function drawBackground(){
   for(const w of state.weather){ ctx.strokeStyle=`rgba(190,215,255,${w.a})`; ctx.lineWidth=w.s; ctx.beginPath(); ctx.moveTo(w.x,w.y); ctx.lineTo(w.x+w.s*2,w.y+w.s*12); ctx.stroke(); }
 }
 function drawHuman(x,y,s,e){
-  ctx.save(); ctx.translate(x,y); const walk=Math.sin(e.phase)*(e.type==='boss'?s*.04:s*.055); const pulse=e.hit?1+e.hit*.06:1; ctx.scale(pulse,pulse);
-  ctx.fillStyle='rgba(0,0,0,.34)'; ctx.beginPath(); ctx.ellipse(0,s*.80,s*.24,s*.07,0,0,Math.PI*2); ctx.fill();
-  ctx.lineCap='round'; ctx.strokeStyle=e.hit?'#ef816c':(e.type==='boss'?'#445568':'#364149'); ctx.lineWidth=s*.078;
-  ctx.beginPath(); ctx.moveTo(-s*.06,s*.16); ctx.lineTo(-s*.10,s*.46+walk); ctx.lineTo(-s*.13,s*.71); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(s*.06,s*.16); ctx.lineTo(s*.11,s*.46-walk); ctx.lineTo(s*.14,s*.71); ctx.stroke();
-  roundedRect(-s*.18,s*.67,s*.11,s*.05,s*.02,'#13181e'); roundedRect(s*.07,s*.67,s*.11,s*.05,s*.02,'#13181e');
-  const armor=ctx.createLinearGradient(0,-s*.2,0,s*.3); armor.addColorStop(0,e.type==='boss'?'#677d8c':'#607177'); armor.addColorStop(1,e.type==='boss'?'#283540':'#2c3940'); roundedRect(-s*.19,-s*.02,s*.38,s*.35,s*.08,armor);
-  roundedRect(-s*.05,s*.01,s*.10,s*.19,s*.03,e.type==='boss'?'#8094a0':'#728883');
-  roundedRect(-s*.14,s*.03,s*.06,s*.12,s*.02,'#1f272d'); roundedRect(s*.08,s*.03,s*.06,s*.12,s*.02,'#1f272d');
-  ctx.fillStyle=e.type==='boss'?'#4c5f6d':'#495860'; ctx.beginPath(); ctx.ellipse(-s*.18,0,s*.05,s*.06,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(s*.18,0,s*.05,s*.06,0,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle=e.type==='boss'?'#5c7486':'#43525b'; ctx.lineWidth=s*.06; ctx.beginPath(); ctx.moveTo(-s*.16,s*.04); ctx.lineTo(-s*.28,s*.24+walk*.3); ctx.lineTo(-s*.20,s*.38); ctx.stroke(); ctx.beginPath(); ctx.moveTo(s*.16,s*.04); ctx.lineTo(s*.28,s*.24-walk*.3); ctx.lineTo(s*.16,s*.41); ctx.stroke();
-  ctx.strokeStyle='#12171c'; ctx.lineWidth=s*.042; ctx.beginPath(); ctx.moveTo(-s*.20,s*.21); ctx.lineTo(s*.20,s*.28); ctx.stroke(); ctx.fillStyle='#232d33'; ctx.fillRect(s*.13,s*.25,s*.11,s*.03);
-  const skins=['#d4a07c','#b98566','#8f664f','#e0b590']; ctx.fillStyle=e.hit?'#d48872':(skins[e.skin||0]); roundedRect(-s*.035,-s*.14,s*.07,s*.06,s*.015,ctx.fillStyle); ctx.beginPath(); ctx.ellipse(0,-s*.23,s*.11,s*.145,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(-s*.11,-s*.23,s*.015,s*.03,0,0,Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(s*.11,-s*.23,s*.015,s*.03,0,0,Math.PI*2); ctx.fill();
-  const helmet=ctx.createLinearGradient(0,-s*.38,0,-s*.14); helmet.addColorStop(0,e.type==='boss'?'#8aa1af':'#6f7d84'); helmet.addColorStop(1,e.type==='boss'?'#33444f':'#29333a'); ctx.fillStyle=helmet; ctx.beginPath(); ctx.ellipse(0,-s*.285,s*.13,s*.11,0,Math.PI,Math.PI*2); ctx.fill(); roundedRect(-s*.12,-s*.29,s*.24,s*.05,s*.02,'#2c363d');
-  roundedRect(-s*.085,-s*.247,s*.17,s*.04,s*.02,'#0f1418'); roundedRect(-s*.073,-s*.242,s*.06,s*.028,s*.015,'rgba(113,192,255,.24)'); roundedRect(s*.012,-s*.242,s*.06,s*.028,s*.015,'rgba(113,192,255,.24)');
-  ctx.fillStyle='#5b382c'; ctx.fillRect(-s*.03,-s*.18,s*.06,s*.012);
-  if(e.type==='boss'){ ctx.strokeStyle='rgba(255,175,91,.8)'; ctx.lineWidth=2; ctx.strokeRect(-s*.26,-s*.42,s*.52,s*1.16); }
-  ctx.restore();
+ctx.save();ctx.translate(x,y);let k=s/120;ctx.scale(k,k);let step=Math.sin(e.phase)*8;let skin=['#c99b7e','#ae8065','#80604d','#e0b399'][e.skin||0];let boss=e.type==='boss';
+function limb(ax,ay,bx,by,w,c){ctx.lineCap='round';ctx.strokeStyle='#14191d';ctx.lineWidth=w+2;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+function oval(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
+function material(x,y,w,h,a,b){let g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(.48,b);g.addColorStop(1,'#1b2428');return g}
+oval(0,88,25,6,'#0006');limb(-9,28,-12,51+step,16,'#4a514e');limb(-12,51+step,-14,79,12,'#383e3e');limb(9,28,12,51-step,16,'#555d57');limb(12,51-step,14,79,12,'#353d3b');roundedRect(-22,76,16,9,3,'#13191c');roundedRect(7,76,17,9,3,'#13191c');roundedRect(-24,-15,48,48,10,material(-24,-15,48,48,'#85908a',boss?'#586e7e':'#4e5b54'));limb(-22,-9,-31,10+step*.2,15,'#57615a');limb(22,-9,31,10-step*.2,15,'#505d57');limb(-31,10+step*.2,-12,20,12,'#424c46');limb(31,10-step*.2,13,20,12,'#424d48');roundedRect(-17,-12,34,42,4,material(-17,-12,34,42,'#606d63','#343f39'));for(let i=0;i<3;i++){roundedRect(-15+i*10,9,9,14,2,'#73796b');ctx.fillStyle='#333c35';ctx.fillRect(-14+i*10,12,7,2)}ctx.fillStyle='#252f2b';ctx.fillRect(-22,27,44,5);ctx.fillStyle='#a4a497';ctx.fillRect(-3,27,7,5);roundedRect(-19,12,40,7,2,'#141c22');roundedRect(18,14,14,3,1,'#141c22');oval(-12,18,5,4,skin);oval(12,17,5,4,skin);roundedRect(-5,-24,10,13,3,skin);oval(0,-32,13,17,'#624a3b');let face=ctx.createRadialGradient(-4,-36,1,0,-31,17);face.addColorStop(0,'#f0c2a1');face.addColorStop(.58,skin);face.addColorStop(1,'#5a4036');oval(0,-32,11,15,face);oval(-11,-32,2,4,skin);oval(11,-32,2,4,skin);limb(-7,-35,-2,-35,1.2,'#43362e');limb(2,-35,7,-35,1.2,'#43362e');oval(-5,-32,2.2,1.1,'#dfddd4');oval(5,-32,2.2,1.1,'#dfddd4');oval(-5,-32,1,1,'#242c2a');oval(5,-32,1,1,'#242c2a');limb(0,-32,-1,-27,1.5,'#805b46');limb(-3,-23,3,-23,1,'#704a3d');let helmet=material(-15,-50,30,22,'#7e8b84','#394840');ctx.fillStyle=helmet;ctx.beginPath();ctx.ellipse(0,-40,15,12,0,Math.PI,2*Math.PI);ctx.fill();roundedRect(-15,-42,30,4,1,'#353e39');limb(-11,-40,-10,-25,2,'#333a35');limb(11,-40,10,-25,2,'#333a35');if(boss){ctx.strokeStyle='#dca864';ctx.lineWidth=1;ctx.strokeRect(-35,-54,70,145)}ctx.restore();
 }
 function drawWeapon(){
   const sway=Math.sin(state.time*7)*3; ctx.fillStyle='#10161b'; ctx.beginPath(); ctx.moveTo(W*.57,H); ctx.lineTo(W*.58,H*.81); ctx.lineTo(W*.51,H*.67+sway); ctx.lineTo(W*.55,H*.62+sway); ctx.lineTo(W*.64,H*.67); ctx.lineTo(W*.78,H); ctx.closePath(); ctx.fill();
@@ -288,10 +277,10 @@ function drawRadar(){
 }
 function drawScene(){
   drawBackground(); const all=[...state.enemies]; if(state.boss) all.push(state.boss); all.sort((a,b)=>b.z-a.z); for(const e of all){ const p=enemyScreenData(e); if(!p.visible) continue; drawHuman(p.x,p.y,p.size,e); }
-  drawWeapon(); drawRadar(); if(state.damageFlash>0){ ctx.fillStyle=`rgba(170,24,24,${state.damageFlash*.22})`; ctx.fillRect(0,0,W,H); }
+  drawWeapon(); drawRadar(); const vignette=ctx.createRadialGradient(W/2,H/2,H*.22,W/2,H/2,Math.max(W,H)*.7);vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'rgba(0,0,0,.64)');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H); if(state.damageFlash>0){ ctx.fillStyle=`rgba(170,24,24,${state.damageFlash*.22})`; ctx.fillRect(0,0,W,H); }
 }
 let last=performance.now(); function loop(now){ const dt=Math.min(.033,(now-last)/1000); last=now; update(dt); drawScene(); requestAnimationFrame(loop);} requestAnimationFrame(loop);
-$('startBtn').onclick=resetGame; $('restartBtn').onclick=resetGame; $('tutorialBtn').onclick=()=>setMessage('Arraste a tela para mirar. Use FIRE para atirar e RELOAD para recarregar.'); $('fireBtn').onpointerdown=e=>{e.preventDefault(); state.keys.fire=true; shoot(); if(e.target.setPointerCapture)e.target.setPointerCapture(e.pointerId)}; $('fireBtn').onpointerup=$('fireBtn').onpointercancel=$('fireBtn').onlostpointercapture=()=>state.keys.fire=false; $('reloadBtn').onclick=reload;
+$('startBtn').onclick=resetGame; $('restartBtn').onclick=resetGame; $('tutorialBtn').onclick=()=>setMessage('Arraste a tela para mirar. Use ATIRAR para disparar e RECARREGAR para recarregar.'); $('fireBtn').onpointerdown=e=>{e.preventDefault(); state.keys.fire=true; shoot(); if(e.target.setPointerCapture)e.target.setPointerCapture(e.pointerId)}; $('fireBtn').onpointerup=$('fireBtn').onpointercancel=$('fireBtn').onlostpointercapture=()=>state.keys.fire=false; $('reloadBtn').onclick=reload;
 document.querySelectorAll('[data-key]').forEach(btn=>{ btn.onpointerdown=e=>{state.keys[btn.dataset.key]=true; if(btn.setPointerCapture) btn.setPointerCapture(e.pointerId)}; btn.onpointerup=btn.onpointercancel=()=>state.keys[btn.dataset.key]=false;});
 addEventListener('keydown',e=>{ const k=e.key.toLowerCase(); if(k==='a'||k==='d') state.keys[k]=true; if(e.code==='Space'){ e.preventDefault(); shoot(); } if(k==='r') reload(); }); addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); if(k==='a'||k==='d') state.keys[k]=false; }); addEventListener('blur',()=>state.keys={});
 canvas.onpointerdown=e=>{ if(!state.active) return; state.aimDrag=e.clientX; if(canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); };
